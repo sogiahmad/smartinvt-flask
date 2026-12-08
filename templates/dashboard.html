@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Inv | Enterprise Intelligence Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary-blue: #0061ff;
+            --bg-body: #f8fafc;
+            --dark-navy: #0f172a;
+            --slate-500: #64748b;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body);
+            color: var(--dark-navy);
+            margin: 0;
+        }
+
+        /* Sidebar: Full Navigation */
+        .sidebar {
+            width: var(--sidebar-width); height: 100vh; background: var(--dark-navy);
+            position: fixed; left: 0; top: 0; padding: 48px 32px; color: white; z-index: 1000;
+        }
+
+        .main-content { margin-left: var(--sidebar-width); padding: 60px 80px; }
+
+        .nav-link-custom {
+            color: #94a3b8; padding: 16px 20px; border-radius: 14px;
+            display: flex; align-items: center; text-decoration: none; margin-bottom: 8px; 
+            transition: 0.3s; font-weight: 500;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active { background: rgba(255, 255, 255, 0.08); color: white; }
+
+        /* Enterprise Cards & Padding */
+        .card-luxury {
+            background: white; border-radius: 32px; padding: 40px;
+            border: 1px solid #f1f5f9; box-shadow: 0 20px 40px -20px rgba(0,0,0,0.04);
+            height: 100%;
+        }
+
+        .stat-box {
+            background: white; border-radius: 24px; padding: 32px;
+            border: 1px solid #f1f5f9; box-shadow: 0 10px 25px -10px rgba(0,0,0,0.02);
+        }
+
+        /* AI Elements */
+        .ai-badge {
+            background: #eff6ff; color: var(--primary-blue); font-weight: 800; 
+            font-size: 0.7rem; padding: 8px 16px; border-radius: 100px; letter-spacing: 1px;
+        }
+
+        .alert-urgent {
+            background: #fff1f2; border-left: 4px solid #e11d48;
+            padding: 24px; border-radius: 20px; margin-top: 20px;
+        }
+
+        .chart-container { position: relative; height: 420px; margin-top: 30px; }
+
+        .btn-premium {
+            background: var(--dark-navy); color: white; border: none;
+            padding: 16px 32px; border-radius: 16px; font-weight: 700;
+            transition: 0.3s; text-decoration: none; display: inline-block;
+        }
+
+        .btn-premium:hover { background: var(--primary-blue); transform: translateY(-3px); }
+
+      .btn-ai-topbar {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    color: white !important;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    padding: 10px 20px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.btn-ai-topbar:hover {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.2);
+    border-color: transparent;
+}
+
+.ai-sparkle {
+    font-size: 1.1rem;
+    animation: pulse-ai 2s infinite;
+}
+
+@keyframes pulse-ai {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.2); }
+}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h4 class="fw-800 mb-5">SMART<span class="text-primary">INV</span></h4>
+         <nav>
+            <a href="/" class="nav-link-custom active">Dashboard</a>
+            <a href="/barang" class="nav-link-custom ">Master Barang</a>
+            <a href="/riwayat" class="nav-link-custom">Riwayat Log</a>
+            <a href="/peramalan" class="nav-link-custom">AI Analysis</a>
+            
+            <div style="margin-top: 150px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p class="small text-muted mb-2">USER ACCOUNT</p>
+                <h6 class="fw-bold mb-3">{{ current_user.nama }}</h6>
+                <a href="/logout" class="text-danger small fw-bold text-decoration-none">Sign Out System</a>
+            </div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+    <div class="header-left">
+        <span class="ai-badge">LIVE AI ANALYTICS</span>
+        <h1 class="fw-800 m-0" style="font-size: 2.8rem; letter-spacing: -2.5px; line-height: 1.2;">
+            Operations Overview
+        </h1>
+    </div>
+
+    <div class="d-flex align-items-center gap-4">
+        <a href="/ai_command_center" class="btn-ai-topbar">
+            <span class="ai-sparkle">✨</span> 
+            <span>AI Intelligence Center</span>
+        </a>
+
+        <div style="width: 1px; height: 40px; background: #e2e8f0;"></div>
+
+        <div class="text-end">
+            <h4 id="liveClock" class="fw-800 text-primary m-0" style="font-size: 1.5rem; letter-spacing: -1px;"></h4>
+            <p id="currentDate" class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.65rem; letter-spacing: 1px;"></p>
+        </div>
+    </div>
+</div>
+
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6">
+                        <div class="stat-box">
+                            <p class="small fw-800 text-muted text-uppercase mb-2" style="letter-spacing: 1px;">Diversity</p>
+                            <h2 class="fw-800 m-0">{{ labels|length }} <small class="fs-6 text-muted fw-normal">Items</small></h2>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-box">
+                            <p class="small fw-800 text-muted text-uppercase mb-2" style="letter-spacing: 1px;">Avg Inventory</p>
+                            <h2 class="fw-800 m-0">{{ ai_avg | round(1) }} <small class="fs-6 text-muted fw-normal">Units</small></h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-luxury">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-800 m-0">Stock Level Distribution</h5>
+                        <small class="text-muted">Interactive: Click bars to see detail</small>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="luxuryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-luxury">
+                    <h5 class="fw-800 mb-4">AI Smart Insight ✨</h5>
+                    
+                    {% if ai_kritis %}
+                    <div class="alert-urgent">
+                        <span class="badge bg-danger mb-2">URGENT ACTION</span>
+                        <h6 class="fw-800 mb-1">{{ ai_kritis.nama_barang }}</h6>
+                        <p class="small text-muted m-0">Stok kritis: <strong>{{ ai_kritis.stok_sekarang }} unit</strong>. Segera lakukan pengadaan.</p>
+                    </div>
+                    {% else %}
+                    <div class="p-4 rounded-4 bg-light text-center mb-4">
+                        <p class="small text-muted m-0">✅ Semua stok terpantau aman.</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-5">
+                        <p class="small fw-800 text-muted text-uppercase mb-2">System Health</p>
+                        <p class="small text-muted mb-4">Berdasarkan rata-rata stok (<strong>{{ ai_avg | round(1) }}</strong>), ekosistem gudang berada pada status <strong>Optimal</strong>.</p>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="small fw-bold">Prediction Confidence</span>
+                            <span class="small fw-bold text-primary">98.4%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; border-radius: 10px; background: #f1f5f9;">
+                            <div class="progress-bar bg-primary" style="width: 98%; border-radius: 10px;"></div>
+                        </div>
+
+                        <a href="/peramalan" class="btn-premium w-100 mt-5 text-center">Open Full AI Forecast</a>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = now.toLocaleTimeString('id-ID');
+            document.getElementById('currentDate').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+        setInterval(updateTime, 1000); updateTime();
+
+        const idsData = {{ ids | tojson | safe }};
+        const labelsData = {{ labels | tojson | safe }};
+        const valuesData = {{ values | tojson | safe }};
+
+        const ctx = document.getElementById('luxuryChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 500, 0);
+        gradient.addColorStop(0, '#0061ff');
+        gradient.addColorStop(1, '#60a5fa');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labelsData,
+                datasets: [{
+                    data: valuesData,
+                    backgroundColor: gradient,
+                    borderRadius: 12,
+                    barThickness: 32
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (e, el) => {
+                    if (el.length > 0) window.location.href = '/barang/' + idsData[el[0].index];
+                },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#f1f5f9' }, ticks: { font: { weight: '600' } } },
+                    y: { grid: { display: false }, ticks: { font: { weight: '700' } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

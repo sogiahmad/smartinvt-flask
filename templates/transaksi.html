@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Inv | Logistik Record</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary-blue: #0061ff;
+            --dark-surface: #111827;
+            --bg-soft: #f8fafc;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-soft);
+            margin: 0;
+        }
+
+        /* Sidebar Konsisten dengan Dashboard */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark-surface);
+            position: fixed;
+            left: 0; top: 0;
+            padding: 30px 20px;
+            color: white;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        /* Form Card Styling */
+        .form-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 550px;
+            padding: 45px;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .nav-link-custom {
+            color: rgba(255,255,255,0.6);
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link-custom:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-link-custom.active { background: var(--primary-blue); color: white; }
+
+        /* Custom Radio Buttons (Type Selector) */
+        .transaction-type-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .type-option {
+            position: relative;
+        }
+
+        .type-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .type-label {
+            display: block;
+            padding: 15px;
+            text-align: center;
+            border-radius: 15px;
+            border: 2px solid #f1f5f9;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #64748b;
+        }
+
+        /* Warna saat dipilih */
+        #masuk:checked + .type-label {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        #keluar:checked + .type-label {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 4px rgba(0, 97, 255, 0.1);
+            border-color: var(--primary-blue);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #0061ff 0%, #60efff 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 16px;
+            font-weight: 700;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0, 97, 255, 0.2);
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 97, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="mb-5 px-3">
+            <h3 class="fw-800 text-white m-0">SMART<span style="color: #3b82f6">INV</span></h3>
+            <small class="text-muted">Enterprise Control</small>
+        </div>
+        <nav>
+            <a href="/" class="nav-link-custom"> Dashboard</a>
+            <a href="/barang" class="nav-link-custom"> Master Inventaris</a>
+            <a href="/riwayat" class="nav-link-custom"> Log Transaksi</a>
+            <hr class="text-muted my-4">
+            <a href="/logout" class="btn btn-outline-danger w-100 rounded-3">Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="form-container">
+            <div class="text-center mb-5">
+                <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 small fw-bold">STOCK MOVEMENT</div>
+                <h2 class="fw-800 m-0">Catat Aktivitas</h2>
+                <p class="text-muted small">Input data pergerakan barang masuk/keluar secara presisi.</p>
+            </div>
+
+            <form action="/transaksi" method="POST">
+                <label class="small fw-bold text-muted mb-2 d-block">JENIS PERGERAKAN</label>
+                <div class="transaction-type-wrapper">
+                    <div class="type-option">
+                        <input type="radio" id="masuk" name="jenis" value="Masuk" required>
+                        <label for="masuk" class="type-label">Barang Masuk</label>
+                    </div>
+                    <div class="type-option">
+                        <input type="radio" id="keluar" name="jenis" value="Keluar">
+                        <label for="keluar" class="type-label">Barang Keluar</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="small fw-bold text-muted mb-2 d-block">PILIH BARANG</label>
+                    <select class="form-select" name="id_barang" required>
+                        <option value="" disabled selected>Cari di database...</option>
+                        {% for b in barang %}
+                            <option value="{{ b.id_barang }}">{{ b.nama_barang }} (Stok: {{ b.stok_sekarang }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="small fw-bold text-muted mb-2 d-block">KUANTITAS (UNIT)</label>
+                    <input type="number" class="form-control" name="jumlah" placeholder="Contoh: 50" min="1" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Konfirmasi & Simpan Log</button>
+                <a href="/" class="btn btn-link w-100 text-muted mt-3 text-decoration-none small">Batalkan Transaksi</a>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

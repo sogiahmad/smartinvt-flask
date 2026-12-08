@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Ledger | Smart-Inv Enterprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary-blue: #0061ff;
+            --dark-navy: #0f172a;
+            --bg-master: #f8fafc;
+            --slate-500: #64748b;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-master);
+            color: var(--dark-navy);
+            margin: 0;
+        }
+
+        /* Sidebar: High-End Minimalist */
+        .sidebar {
+            width: var(--sidebar-width); height: 100vh; background: var(--dark-navy);
+            position: fixed; left: 0; top: 0; padding: 48px 32px; color: white; z-index: 1000;
+        }
+
+        .main-content { margin-left: var(--sidebar-width); padding: 64px 80px; min-height: 100vh; }
+
+        .nav-link-custom {
+            color: #94a3b8; padding: 16px 20px; border-radius: 14px;
+            display: flex; align-items: center; text-decoration: none; margin-bottom: 8px; 
+            transition: 0.3s; font-weight: 500;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active { background: rgba(255, 255, 255, 0.08); color: white; }
+
+        /* Journal Card Styling */
+        .journal-card {
+            background: white; border-radius: 32px; padding: 48px;
+            border: 1px solid #f1f5f9; box-shadow: 0 20px 40px -20px rgba(0,0,0,0.03);
+        }
+
+        /* Table Aesthetics */
+        .table thead th {
+            background: #f8fafc; color: var(--slate-500); font-size: 0.7rem;
+            text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800;
+            padding: 20px 24px; border: none; border-bottom: 2px solid #f1f5f9;
+        }
+
+        .table tbody td {
+            padding: 24px; border-bottom: 1px solid #f8fafc; vertical-align: middle;
+            font-size: 0.95rem; font-weight: 500;
+        }
+
+        /* Status Indicator Badges */
+        .badge-flow {
+            padding: 8px 16px; border-radius: 100px; font-size: 0.7rem; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase;
+        }
+        .flow-in { background: #f0fdf4; color: #16a34a; }
+        .flow-out { background: #fff1f2; color: #e11d48; }
+
+        .dot-indicator { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+        .bg-in { background: #16a34a; }
+        .bg-out { background: #e11d48; }
+
+        /* Ledger Details */
+        .timestamp-box { color: var(--slate-500); font-size: 0.85rem; font-weight: 600; }
+        .asset-name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.5px; }
+        .verification-tag { color: #22c55e; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; }
+
+        /* Action Buttons */
+        .btn-export-premium {
+            background: var(--dark-navy); color: white; padding: 14px 28px;
+            border-radius: 14px; font-weight: 700; border: none; transition: 0.3s;
+            text-decoration: none; font-size: 0.9rem;
+        }
+        .btn-export-premium:hover { background: var(--primary-blue); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); color: white; }
+
+        .search-journal {
+            background: #f1f5f9; border: none; padding: 12px 24px; border-radius: 14px;
+            font-size: 0.9rem; width: 300px; font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h4 class="fw-800 mb-5" style="letter-spacing: -1.5px;">SMART<span class="text-primary">INV</span></h4>
+         <nav>
+            <a href="/" class="nav-link-custom">Dashboard</a>
+            <a href="/barang" class="nav-link-custom ">Master Barang</a>
+            <a href="/riwayat" class="nav-link-custom active">Riwayat Log</a>
+            <a href="/peramalan" class="nav-link-custom">AI Analysis</a>
+            
+            <div style="margin-top: 150px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p class="small text-muted mb-2">USER ACCOUNT</p>
+                <h6 class="fw-bold mb-3">{{ current_user.nama }}</h6>
+                <a href="/logout" class="text-danger small fw-bold text-decoration-none">Sign Out System</a>
+            </div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <span class="badge bg-light text-primary fw-800 p-2 px-3 rounded-pill mb-3" style="font-size: 0.65rem; letter-spacing: 1px;">AUDIT TRAIL LOG</span>
+                <h1 class="fw-800 m-0" style="font-size: 3rem; letter-spacing: -2.5px;">Activity Journal</h1>
+            </div>
+            <button class="btn-export-premium" onclick="window.print()">
+                📥 Generate Report
+            </button>
+        </div>
+
+        <div class="journal-card">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h5 class="fw-800 m-0">Ledger Records</h5>
+                    <p class="text-muted small m-0 mt-1">Menampilkan data aliran inventaris yang terverifikasi.</p>
+                </div>
+                <input type="text" class="search-journal" placeholder="Search by asset name...">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table m-0">
+                    <thead>
+                        <tr>
+                            <th>Verification Date</th>
+                            <th>Asset Identification</th>
+                            <th>Transaction Flow</th>
+                            <th class="text-center">Volume</th>
+                            <th class="text-end">System Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in riwayat %}
+                        <tr>
+                            <td>
+                                <div class="timestamp-box">{{ t.waktu }}</div>
+                            </td>
+                            <td>
+                                <div class="asset-name">{{ t.nama_barang }}</div>
+                                <small class="text-muted fw-bold text-uppercase" style="font-size: 0.6rem;">Inventory Movement</small>
+                            </td>
+                            <td>
+                                {% if t.jenis == 'Masuk' %}
+                                    <span class="badge-flow flow-in"><span class="dot-indicator bg-in"></span> Stock Inbound</span>
+                                {% else %}
+                                    <span class="badge-flow flow-out"><span class="dot-indicator bg-out"></span> Stock Outbound</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="fw-800 fs-4">{{ t.jumlah }}</span>
+                                <span class="text-muted small fw-bold">UNIT</span>
+                            </td>
+                            <td class="text-end">
+                                <span class="verification-tag">● SYSTEM VERIFIED</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4 d-flex justify-content-between align-items-center text-muted small fw-bold">
+            <p class="m-0">Smart-Inv Enterprise Engine v2.0</p>
+            <p class="m-0">Total Ledger Entries: {{ riwayat|length }}</p>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Inv | Update Aset</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary-blue: #0061ff;
+            --dark-surface: #111827;
+            --bg-soft: #f4f7fe;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-soft);
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* Sidebar Navigasi (Identik dengan Dashboard) */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark-surface);
+            position: fixed;
+            left: 0; top: 0;
+            padding: 30px 20px;
+            color: white;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        /* Premium Form Card */
+        .form-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+            padding: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .nav-link-custom {
+            color: rgba(255,255,255,0.6);
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link-custom:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        /* Typography & Inputs */
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 14px;
+            padding: 14px 18px;
+            border: 2px solid #f1f5f9;
+            background-color: #f8fafc;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background-color: white;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 97, 255, 0.1);
+        }
+
+        /* Button Styling */
+        .btn-update {
+            background: linear-gradient(135deg, #0061ff 0%, #60efff 100%);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-weight: 800;
+            color: white;
+            width: 100%;
+            margin-top: 25px;
+            box-shadow: 0 10px 20px rgba(0, 97, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 97, 255, 0.3);
+        }
+
+        .header-icon {
+            width: 55px;
+            height: 55px;
+            background: #fff7ed;
+            color: #ea580c;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin: 0 auto 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="mb-5 px-3">
+            <h3 class="fw-800 text-white m-0">SMART<span style="color: #3b82f6">INV</span></h3>
+            <small class="text-muted small">Asset Control v1.0</small>
+        </div>
+        <nav>
+            <a href="/" class="nav-link-custom"> Dashboard</a>
+            <a href="/barang" class="nav-link-custom"> Master Inventaris</a>
+            <a href="/riwayat" class="nav-link-custom">Log Transaksi</a>
+            <hr class="text-muted my-4">
+            <a href="/logout" class="btn btn-outline-danger w-100 rounded-3 small"> Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="form-container">
+            <div class="text-center mb-5">
+                <h2 class="fw-800 m-0">Edit Data Barang</h2>
+                <p class="text-muted small">Perbarui informasi aset #{{ barang.id_barang }} di database.</p>
+            </div>
+
+            <form action="/edit_barang/{{ barang.id_barang }}" method="POST">
+                <div class="mb-4">
+                    <label class="form-label">Identitas Barang</label>
+                    <input type="text" class="form-control" name="nama_barang" value="{{ barang.nama_barang }}" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-7 mb-4">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" name="id_kategori" required>
+                            {% for kategori in daftar_kategori %}
+                                <option value="{{ kategori.id_kategori }}" {% if kategori.id_kategori == barang.id_kategori %}selected{% endif %}>
+                                    {{ kategori.nama_kategori }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5 mb-4">
+                        <label class="form-label">Koreksi Stok</label>
+                        <input type="number" class="form-control" name="stok" value="{{ barang.stok_sekarang }}" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-update">Simpan Perubahan Aset</button>
+                <div class="text-center mt-4">
+                    <a href="/barang" class="text-muted text-decoration-none small fw-bold">← Batalkan Perubahan</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
